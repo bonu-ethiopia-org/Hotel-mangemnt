@@ -129,14 +129,13 @@ select{padding:9px;border:1px solid #dce3ec;border-radius:7px}
 <script>
 /* Add your Supabase project URL and PUBLIC anon key here.const  = "sb_publishable_m88ogpQ1AdxEbyBFejenZw_5wbQbn2B";
    Never put your service_role key in this website. */
-const  =const  = "https://ilufeqbleogqqnlazdyy.supabase.co"; "";
-const const  = "sb_publishable_m88ogpQ1AdxEbyBFejenZw_5wbQbn2B";
-  = "";
+const SUPABASE_URL = "https://ilufeqbleogqqnlazdyy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_m88ogpQ1AdxEbyBFejenZw_5wbQbn2B";
 
 let db = null;
 if(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase){
   db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-}
+
 
 const modules = {
 dashboard:["Dashboard","Hotel overview and management summary"],
