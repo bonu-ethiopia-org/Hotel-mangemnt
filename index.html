@@ -1,1 +1,242 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHMS | International Hotel Management System</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101d32;--blue:#1769aa;--gold:#d5a64b;--bg:#f3f6fa;--white:#fff;--text:#253247;--muted:#718096}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:255px;background:var(--navy);color:white;padding:22px 14px;flex-shrink:0}
+.brand{font-size:21px;font-weight:bold;padding:10px;margin-bottom:25px;color:#f3c76a}
+.brand small{display:block;font-size:10px;color:#b9c5d5;margin-top:7px;letter-spacing:2px}
+.nav{width:100%;padding:13px 12px;margin:3px 0;border:0;border-radius:8px;background:transparent;color:#d8e1ee;text-align:left;font-size:14px;cursor:pointer}
+.nav:hover,.nav.active{background:#24466d;color:white}
+.main{flex:1;min-width:0}
+.topbar{height:70px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid #e8edf3}
+.topbar strong{font-size:18px}
+.content{padding:25px;max-width:1500px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.heading h1{font-size:25px;margin:0 0 7px}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:25px 0}
+.card{background:white;border:1px solid #e8edf3;border-radius:12px;padding:20px;box-shadow:0 3px 12px #14243a08}
+.card .label{font-size:13px;color:var(--muted)}
+.card .number{font-size:27px;font-weight:bold;margin:12px 0 5px}
+.card .hint{font-size:12px;color:#24845d}
+.panel{background:white;border:1px solid #e8edf3;border-radius:12px;padding:20px;margin-top:18px;overflow:auto}
+.panel h2{font-size:17px;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #edf0f4;font-size:13px}
+th{color:var(--muted);font-weight:600}
+.tag{background:#e8f4ed;color:#24734c;border-radius:20px;padding:5px 9px;font-size:11px}
+.btn{border:0;background:var(--blue);color:white;padding:11px 16px;border-radius:7px;cursor:pointer}
+.btn.secondary{background:#e9eef5;color:#26384d}
+.field{width:100%;padding:12px;border:1px solid #dce3ec;border-radius:7px;margin:7px 0 14px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.modulegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.module{padding:20px;background:white;border:1px solid #e5eaf1;border-radius:12px;cursor:pointer}
+.module:hover{border-color:var(--blue)}
+.module b{display:block;margin:8px 0}
+.login{max-width:400px;margin:9vh auto;background:white;padding:30px;border-radius:15px;box-shadow:0 10px 40px #0001}
+.hidden{display:none!important}
+select{padding:9px;border:1px solid #dce3ec;border-radius:7px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}.modulegrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.layout{display:block}.sidebar{width:100%;padding:10px;display:flex;overflow-x:auto;align-items:center}.brand{min-width:145px;margin:0}.brand small{display:none}.nav{min-width:max-content;width:auto;padding:11px}.topbar{padding:0 14px}.content{padding:15px}.grid{gap:9px}.card{padding:13px}.card .number{font-size:22px}.modulegrid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login">
+  <h2>IHMS Login</h2>
+  <p class="muted">International Hotel Management System</p>
+  <label>Email / Username</label>
+  <input id="email" class="field" placeholder="Your registered email">
+  <label>Password</label>
+  <input id="password" type="password" class="field" placeholder="Password">
+  <button class="btn" style="width:100%" onclick="login()">Sign In</button>
+  <p id="loginMessage" class="muted"></p>
+  <p class="muted">Demo mode: enter the dashboard without connecting Supabase.</p>
+  <button class="btn secondary" style="width:100%" onclick="demoLogin()">Open Demo Dashboard</button>
+</div>
+
+<div id="app" class="layout hidden">
+<aside class="sidebar">
+  <div class="brand">IHMS<small>HOTEL MANAGEMENT</small></div>
+  <button class="nav active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+  <button class="nav" onclick="showPage('rooms',this)">▣ Rooms</button>
+  <button class="nav" onclick="showPage('reception',this)">♙ Reception</button>
+  <button class="nav" onclick="showPage('restaurant',this)">♨ Restaurant</button>
+  <button class="nav" onclick="showPage('kitchen',this)">♨ Kitchen & Bar</button>
+  <button class="nav" onclick="showPage('cashier',this)">▤ Cashier</button>
+  <button class="nav" onclick="showPage('finance',this)">◈ Finance & VAT</button>
+  <button class="nav" onclick="showPage('hr',this)">♙ HR & Payroll</button>
+  <button class="nav" onclick="showPage('housekeeping',this)">✧ Housekeeping</button>
+  <button class="nav" onclick="showPage('inventory',this)">▣ Inventory & Store</button>
+  <button class="nav" onclick="showPage('procurement',this)">▤ Procurement</button>
+  <button class="nav" onclick="showPage('security',this)">◆ Security</button>
+  <button class="nav" onclick="showPage('maintenance',this)">⚙ Maintenance</button>
+  <button class="nav" onclick="showPage('reports',this)">▥ Reports</button>
+  <button class="nav" onclick="showPage('staff',this)">♧ Staff & Users</button>
+  <button class="nav" onclick="showPage('settings',this)">⚙ Settings</button>
+  <button class="nav" onclick="logout()">↪ Sign Out</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <strong id="hotelTitle">Dawa In Cafe</strong>
+  <div>
+    <select id="language" onchange="changeLanguage()">
+      <option value="en">English</option>
+      <option value="om">Afaan Oromoo</option>
+      <option value="am">አማርኛ</option>
+    </select>
+  </div>
+</header>
+
+<div class="content">
+<section id="dashboard">
+  <div class="heading">
+    <div><h1 id="welcome">Hotel Overview</h1><p class="muted">Your complete hotel operations at a glance.</p></div>
+    <span class="tag">Management Dashboard</span>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="label">Total Rooms</div><div class="number" id="totalRooms">--</div><div class="hint">Hotel room inventory</div></div>
+    <div class="card"><div class="label">Available Rooms</div><div class="number" id="availableRooms">--</div><div class="hint">Ready for booking</div></div>
+    <div class="card"><div class="label">Active Reservations</div><div class="number" id="reservations">--</div><div class="hint">Reservation records</div></div>
+    <div class="card"><div class="label">Active Staff</div><div class="number" id="staffCount">--</div><div class="hint">Registered employees</div></div>
+  </div>
+  <div class="panel"><h2>Hotel Management Modules</h2><div class="modulegrid" id="moduleGrid"></div></div>
+  <div class="panel"><h2>System Information</h2><p class="muted" id="connectionStatus">Demo mode. Supabase is not connected yet.</p></div>
+</section>
+
+<section id="otherPage" class="hidden">
+  <div class="heading"><div><h1 id="pageTitle">Module</h1><p class="muted" id="pageDescription">Hotel operations</p></div></div>
+  <div class="panel">
+    <h2 id="moduleHeading">Module Workspace</h2>
+    <p class="muted" id="moduleMessage">This module workspace is ready for its database integration.</p>
+    <div id="moduleContent"></div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<script>
+/* Add your Supabase project URL and PUBLIC anon key here.
+   Never put your service_role key in this website. */
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+
+let db = null;
+if(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase){
+  db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+}
+
+const modules = {
+dashboard:["Dashboard","Hotel overview and management summary"],
+rooms:["Room Management","Room types, availability and room status"],
+reception:["Reception & Reservations","Guests, bookings, check-in and check-out"],
+restaurant:["Restaurant & Waiter","Tables, menus and food orders"],
+kitchen:["Kitchen & Bar","Kitchen queue, preparation and bar operations"],
+cashier:["Cashier","Payments, invoices and receipts"],
+finance:["Accounting & Finance","Revenue, expenses, VAT and financial reports"],
+hr:["HR & Payroll","Employees, attendance, leave and salaries"],
+housekeeping:["Housekeeping & Laundry","Cleaning tasks, room inspection and laundry"],
+inventory:["Inventory & Store","Stock items, stock movements and alerts"],
+procurement:["Procurement","Suppliers and purchase orders"],
+security:["Security","Security staff and incident records"],
+maintenance:["Maintenance","Repair requests and equipment records"],
+reports:["Reports & Analytics","Hotel performance and operational reports"],
+staff:["Staff & Users","Staff profiles, roles and department access"],
+settings:["Settings","Hotel profile, language and system configuration"]
+};
+
+function openApp(){
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+}
+function demoLogin(){openApp();}
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+ if(!db){msg.textContent="Supabase is not connected. Use Demo Dashboard for preview.";return;}
+ if(!email||!password){msg.textContent="Enter your email and password.";return;}
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ openApp();
+}
+async function logout(){
+ if(db) await db.auth.signOut();
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+}
+function showPage(id,button){
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ if(button)button.classList.add("active");
+ document.getElementById("dashboard").classList.toggle("hidden",id!=="dashboard");
+ document.getElementById("otherPage").classList.toggle("hidden",id==="dashboard");
+ if(id==="dashboard")return;
+ const title=modules[id][0];
+ document.getElementById("pageTitle").textContent=title;
+ document.getElementById("moduleHeading").textContent=title;
+ document.getElementById("pageDescription").textContent=modules[id][1];
+ document.getElementById("moduleMessage").textContent="This module is part of IHMS. Live records and actions will appear here after database and role permissions are connected.";
+ document.getElementById("moduleContent").innerHTML="";
+}
+function buildModules(){
+ const grid=document.getElementById("moduleGrid");
+ Object.entries(modules).filter(([id])=>id!=="dashboard").forEach(([id,info])=>{
+  const el=document.createElement("div");
+  el.className="module";
+  const b=document.createElement("b");b.textContent=info[0];
+  const p=document.createElement("span");p.className="muted";p.textContent=info[1];
+  el.append(b,p);
+  el.onclick=()=>showPage(id,document.querySelector('.nav[onclick*="'+id+'"]'));
+  grid.appendChild(el);
+ });
+}
+const translations={
+en:{welcome:"Hotel Overview",title:"Dawa In Cafe"},
+om:{welcome:"Cuunfaa Hoteela",title:"Dawa In Cafe"},
+am:{welcome:"የሆቴል አጠቃላይ እይታ",title:"Dawa In Cafe"}
+};
+function changeLanguage(){
+ const lang=document.getElementById("language").value;
+ document.getElementById("welcome").textContent=translations[lang].welcome;
+ document.getElementById("hotelTitle").textContent=translations[lang].title;
+}
+async function loadDashboard(){
+ if(!db)return;
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+ const {data:profile}=await db.from("profiles").select("hotel_id,role,full_name").eq("id",user.id).maybeSingle();
+ if(!profile?.hotel_id)return;
+ const hotelId=profile.hotel_id;
+ const [rooms,available,reservations,staff]=await Promise.all([
+  db.from("rooms").select("*",{count:"exact",head:true}).eq("hotel_id",hotelId),
+  db.from("rooms").select("*",{count:"exact",head:true}).eq("hotel_id",hotelId).eq("status","available"),
+  db.from("reservations").select("*",{count:"exact",head:true}).eq("hotel_id",hotelId).eq("status","pending"),
+  db.from("profiles").select("*",{count:"exact",head:true}).eq("hotel_id",hotelId).eq("active",true)
+ ]);
+ document.getElementById("totalRooms").textContent=rooms.count??0;
+ document.getElementById("availableRooms").textContent=available.count??0;
+ document.getElementById("reservations").textContent=reservations.count??0;
+ document.getElementById("staffCount").textContent=staff.count??0;
+ document.getElementById("connectionStatus").textContent="Connected to Supabase. Signed in as "+(profile.full_name||profile.role)+".";
+}
+buildModules();
+if(db){
+ db.auth.getSession().then(({data})=>{
+  if(data.session){openApp();loadDashboard();}
+ });
+}
+</script>
+</body>
+</html>
+
